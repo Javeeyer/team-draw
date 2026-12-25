@@ -108,7 +108,7 @@ body:not([data-look=classic]) #kiosk{padding-top:66px}body:not([data-look=classi
 .mid{align-self:center;justify-self:center;width:100%;max-width:460px;padding:12px 0 24px}
 .mid h1{font-size:clamp(32px,7vw,48px);margin:18px 0 12px;overflow-wrap:anywhere}
 .mid form{display:grid;gap:10px;margin-top:18px}.mid form input{font-size:22px;text-align:center;min-height:58px;color:var(--ink)}.mid .main{font-size:20px;min-height:58px;width:100%}
-.mid p{font-size:18px}.mid #next{min-height:48px;padding-inline:24px}.err{color:var(--on);font-weight:700;margin-top:10px}
+.mid p{font-size:18px}.mid .khi{font-size:22px;font-weight:500;margin-top:18px}.khi+h1{margin-top:4px}.mid #next{min-height:48px;padding-inline:24px}.err{color:var(--on);font-weight:700;margin-top:10px}
 #env2 .env{max-width:min(320px,38vh)}
 .fo,.fc,.slip,.seal{transform-box:fill-box}
 .fo{transform-origin:50% 100%;transition:transform .25s .75s ease-in}.fc{transform-origin:50% 0;transform:scaleY(0);transition:transform .3s 1s ease-out}
@@ -127,8 +127,8 @@ dialog .err{color:var(--bad);margin:10px 0 0}#out{height:240px}
  <div class="bar"><strong id="ktitle"></strong></div>
  <div class="mid"><div id="env2"></div>
   <div id="ask"><h1>Draw your team</h1><p id="kodds"></p>
-   <form id="kform"><input id="who" maxlength="60" placeholder="Your name" aria-label="Your name" autocomplete="off" autocapitalize="words"><button class="main" id="kgo">Seal my team</button></form><p class="err" id="kerr" role="alert"></p></div>
-  <div id="done" hidden role="status"><h1 id="kname"></h1><p>Your team is picked and sealed. Only the organiser can see it.</p><br><button id="next">Add someone else</button></div>
+   <form id="kform"><input id="who" maxlength="60" placeholder="Your name" aria-label="Your name" autocomplete="off" autocapitalize="words"><button class="main" id="kgo">Draw my team</button></form><p class="err" id="kerr" role="alert"></p></div>
+  <div id="done" hidden role="status"><p id="khi" class="khi"></p><h1 id="kname"></h1><p id="knote"></p><br><button id="next">Add someone else</button></div>
   <div id="shut" hidden><h1>The draw is closed</h1><p>The organiser isn’t taking names right now.</p></div>
   <div id="gate" hidden><h1>Organiser</h1><p>Sign in to see the teams.</p><form id="gform"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Organiser password"><button class="main" id="ggo">Show teams</button></form><p class="err" id="gerr" role="alert"></p></div>
  </div>
@@ -198,16 +198,25 @@ const oddsText=n=>n+' teams. Everyone has a '+pct(n)+' chance of each.';
 /* ---------- the page people open from the link ---------- */
 const guest=()=>{dress();document.title=pub.title;$('ktitle').textContent=pub.title;$('kodds').textContent=oddsText(pub.teams);$('kcount').textContent=plural(pub.people,'person','people')+' in so far'};
 const panel=id=>{for(const p of ['ask','done','shut','gate'])$(p).hidden=p!==id;$('env2').firstChild.classList.toggle('shut',id!=='ask')};
-const sealed=name=>{slip(name);$('kname').textContent='You’re in, '+name;panel('done')};
+/* Puts a name on the letter; with a team it is printed in that team's colours. */
+const letter=(text,team)=>{slip(text);const [bg,ink]=team?colour(team.n):['#fff','#231a10'];const g=$('env2').querySelector('.slip');g.querySelector('rect').setAttribute('fill',bg);g.querySelector('text').setAttribute('fill',ink);g.querySelector('path').setAttribute('stroke',team?ink:'#d9cfbf')};
+const tell=(name,team)=>{panel('done');if(!team){letter(name);$('khi').textContent='You’re in, '+name;$('kname').textContent='Your team is picked';$('knote').textContent='Ask the organiser which team you’re in.';return}
+ $('env2').firstChild.classList.remove('shut');letter(team.name,team);$('khi').textContent=name+', you’re in';$('kname').textContent=team.name;$('knote').textContent='Only the organiser can see who else is in your team.'};
 let ticket=key();
 $('who').oninput=()=>{slip(clean($('who').value));$('kerr').textContent=''};
 $('kform').onsubmit=async e=>{e.preventDefault();const name=clean($('who').value);if($('kgo').disabled)return;if(!name){$('kerr').textContent='Type your name first.';return}
- $('kgo').disabled=$('who').disabled=true;$('kgo').textContent='Sealing…';$('kerr').textContent='';let r;
- try{r=await call('join',name,ticket)}catch(x){r={error:'That didn’t go through. Check your connection and try again.'}}
- $('kgo').disabled=$('who').disabled=false;$('kgo').textContent='Seal my team';if(r.pub){pub=r.pub;guest()}
+ $('kgo').disabled=$('who').disabled=true;$('kgo').textContent='Drawing…';$('kerr').textContent='';let r;
+ try{r=await call('draw',name,ticket)}catch(x){r={error:'That didn’t go through. Check your connection and try again.'}}
+ $('kgo').disabled=$('who').disabled=false;$('kgo').textContent='Draw my team';if(r.pub){pub=r.pub;guest()}
  if(r.error){if(r.pub&&!pub.open)panel('shut');else $('kerr').textContent=r.error;return}
- mine.set({name:r.name,round:pub.round});ticket=key();sealed(r.name)};
-$('next').onclick=()=>{$('who').value='';slip('');$('kerr').textContent='';panel(pub.open?'ask':'shut');if(pub.open)$('who').focus()};
+ mine.set({name:r.name,round:pub.round,key:ticket});ticket=key();
+ /* The envelope seals, waits a beat, then opens on the team. */
+ letter(r.name);panel('done');$('khi').textContent=r.name+', you’re in';$('kname').textContent='…';$('knote').textContent='Opening your envelope';$('next').hidden=true;
+ await wait(matchMedia('(prefers-reduced-motion:reduce)').matches?300:2300);$('next').hidden=false;tell(r.name,r.team)};
+/* Coming back to the page shows the team as it is now, in case the organiser has renamed or redrawn. */
+const back=async()=>{const m=mine.get();if(!m||m.round!==pub.round)return false;if(!m.key){tell(m.name,null);return true}
+ let r;try{r=await call('mine',m.key)}catch(e){r={name:m.name,team:null}}if(r.gone){mine.set(null);return false}tell(r.name,r.team);return true};
+$('next').onclick=()=>{$('who').value='';letter('');$('kerr').textContent='';panel(pub.open?'ask':'shut');if(pub.open)$('who').focus()};
 
 /* ---------- the organiser's page ---------- */
 const people=()=>folk;
@@ -251,7 +260,7 @@ $('more').onclick=()=>act('count',{n:cfg.teams.length+1});
 $('count').onchange=()=>act('count',{n:parseInt($('count').value,10)||cfg.teams.length});
 $('even').onclick=()=>act('settings',{mode:'even'});$('chance').onclick=()=>act('settings',{mode:'chance'});
 $('add').onclick=async()=>{const v=$('names').value;if(!v.trim()){$('names').focus();return}$('add').disabled=true;if(await act('add',{names:v.split(/[\n,;]+/)}))$('names').value='';$('add').disabled=false};
-$('redraw').onclick=$('fix').onclick=()=>act('redraw',{},'Everyone has been redrawn.');
+$('redraw').onclick=$('fix').onclick=()=>act('redraw',{},'Everyone has been redrawn. Ask people to reopen the page to see their new team.');
 $('hide').onclick=()=>{hidden=!hidden;render()};
 $('copy').onclick=async()=>{const txt=cfg.title+'\n\n'+cfg.teams.map(t=>{const m=folk.filter(p=>p.team===t.id);return t.name+' ('+m.length+')\n'+m.map(p=>'- '+p.name).join('\n')}).join('\n\n');
  try{await navigator.clipboard.writeText(txt);say('Teams copied.')}catch(e){$('out').value=txt;$('dcopy').showModal();$('out').select()}};
@@ -268,7 +277,7 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest
 
 /* ---------- opening ---------- */
 if(HOST){const t=pass.get();signIn('');setInterval(refresh,8000);document.addEventListener('visibilitychange',refresh);if(t)enter(t).catch(()=>signIn(''))}
-else{guest();const m=mine.get();if(m&&m.round===pub.round)sealed(m.name);else panel(pub.open?'ask':'shut')}
-document.body.classList.remove('opening');
-</script>
+else{guest();if(!await back())panel(pub.open?'ask':'shut');let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('done').hidden&&!$('next').hidden&&Date.now()-seen>15000){seen=Date.now();back()}})}
+
+document.body.classList.remove('opening');</script>
 </body></html>
