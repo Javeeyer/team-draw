@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Type your name and get a secret team."><title>Secret team draw</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#f5b82e,#2d1f3d);--on:light-dark(#231a10,#fbf3e4);--bg:light-dark(#fff,#1a1224);--ink:light-dark(#231a10,#f6efe6);--soft:light-dark(#6a5c4c,#bdb0c4);--line:light-dark(#dcd3c6,#46365a);--box:light-dark(#fff,#251a33);--btn:light-dark(#231a10,#f5b82e);--btnt:light-dark(#fff,#231a10);--wax:#c8202f;--bad:light-dark(#a81522,#ff9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Themes: each block is one look. To add one, add a block here and an entry in LOOKS below. */
+body{--fb:var(--btn);--fbt:var(--btnt);--e1:#fffdf8;--e2:#fffaf0;--fold:#d9cfbf;--edge:#e4dac9;--ln:#2c6e8f;--ln2:#245a76;--s1:#c8202f;--s2:#8f1420;--s3:#a81824;--st:#ffd9d2}
+body[data-look=xmas]{--field:light-dark(#0f5140,#0a3a2d);--on:#fff8ec;--bg:light-dark(#fff,#0b1f19);--box:light-dark(#fff,#12291f);--ink:light-dark(#14291f,#f3f1e6);--soft:light-dark(#4d6358,#aebfb4);--line:light-dark(#cfdcd3,#2f4a3e);--btn:light-dark(#b81d2b,#e0414e);--btnt:#fff;--fb:#fff8ec;--fbt:#8f1420;--ln:#c8202f;--ln2:#8f1420}
+body[data-look=cny]{--field:light-dark(#c4161f,#7d0f17);--on:#fff3d6;--bg:light-dark(#fffdf7,#210b0d);--box:light-dark(#fff,#2e1214);--ink:light-dark(#3a0d10,#fbeedb);--soft:light-dark(#7a4a45,#d3b1a6);--line:light-dark(#ecd6bd,#5a2a2b);--btn:light-dark(#a81019,#f2bd3f);--btnt:light-dark(#fff,#3a0d10);--fb:#f7c948;--fbt:#5c0a10;--e1:#fbd564;--e2:#f7c948;--fold:#d59f25;--edge:#e3b037;--ln:#8f0f17;--ln2:#6d0a11;--st:#ffe39a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{line-height:1.05;font-weight:700;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--line);background:none;font-weight:500;cursor:pointer}
+button.main{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+button:hover:not(:disabled){border-color:currentColor}button:disabled,fieldset:disabled{opacity:.55;cursor:default}
+input,textarea{width:100%;min-height:44px;padding:9px 12px;border:2px solid var(--line);border-radius:8px;background:var(--box)}
+:focus-visible{outline:3px solid light-dark(#1f5fbf,#9cc4ff);outline-offset:2px}
+[hidden]{display:none!important}
+fieldset{border:0;margin:0;padding:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+body.locked #host,body:not(.locked) #kiosk{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-look="xmas">
+<style>body.opening>*{visibility:hidden}body.opening #opening{visibility:visible}#opening{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font-size:20px;background:var(--bg);z-index:20}body:not(.opening) #opening{display:none}</style><p id="opening" role="status">Opening the draw…</p><script>document.body.className="locked opening"</script>
+
+<main id="host">
+<style>
+.top,#kiosk{position:relative;overflow:hidden}.top>.in,#kiosk>:not(.deco){position:relative;z-index:1}
+.deco{position:absolute;inset:0;pointer-events:none}.deco svg{position:absolute}.garland{top:0;left:0;width:100%;height:56px}.drift{bottom:-1px;left:0;width:100%;height:46px}
+.flake{position:absolute;top:-12px;width:var(--w);height:var(--w);left:var(--x);border-radius:50%;background:#fff;opacity:.7;animation:fall var(--d) var(--l) linear infinite}
+@keyframes fall{to{transform:translate(26px,1000px)}}
+body:not([data-look=classic]) .top{padding-top:78px;padding-bottom:78px}
+#env1{position:relative}#env1 .behind{position:absolute;inset:0;margin:auto}#env1 .env:last-child{position:relative}
+:is(.top,#kiosk,#warn) button.main{background:var(--fb);color:var(--fbt);border-color:var(--fb)}:is(.top,#kiosk) :focus-visible{outline-color:var(--on)}
+.top{background:var(--field);color:var(--on)}
+.top .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top h1 input{font-size:clamp(32px,5.4vw,52px);font-weight:700;line-height:1.1;padding:2px 0;border:0;border-bottom:2px dashed color-mix(in srgb,var(--on) 40%,transparent);border-radius:0;background:none}
+.odds{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:18px 0 22px;max-width:26ch}
+.top .note{margin-top:14px;max-width:52ch;font-size:16px}
+.env{display:block;width:100%;max-width:340px;margin:auto}
+@media(max-width:620px){.top .in{grid-template-columns:minmax(0,1fr)}#env1{order:-1;width:170px}.top .env{max-width:170px;margin:0}}
+</style>
+<header class="band top"><div class="deco" id="deco1"></div><div class="in">
+ <div>
+  <h1><input id="title" maxlength="40" aria-label="Name of this draw" autocomplete="off" value="Secret team draw"></h1>
+  <p class="odds" id="odds"></p>
+  <button class="main" id="hand">Stop taking names</button>
+  <p class="note" id="status"></p>
+ </div>
+ <div id="env1"></div>
+</div></header>
+
+<style>
+.set{display:grid;grid-template-columns:minmax(0,1fr);gap:28px clamp(24px,4vw,56px)}
+.set h2{font-size:21px;margin-bottom:12px}
+.set p{color:var(--soft);font-size:16px;margin-top:10px}
+.step{display:grid;grid-template-columns:52px 84px 52px;gap:8px}.step button{padding:0;font-size:24px}.step input{text-align:center;font-weight:700;font-size:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:8px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+.looks{display:grid;gap:8px}.looks button{text-align:left;display:flex;align-items:center;gap:12px;padding:6px 12px}.looks i{width:26px;height:26px;border-radius:50%;border:7px solid var(--a);background:var(--b);flex:none}.looks [aria-pressed=true]{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}
+@media(min-width:621px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1150px){.set{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#names{height:98px;resize:vertical;display:block;margin-bottom:10px}
+</style>
+<section class="band"><fieldset id="setup" class="in set">
+ <div><h2>Number of teams</h2><div class="step"><button id="less" aria-label="One team fewer">−</button><input id="count" inputmode="numeric" aria-label="Number of teams" autocomplete="off"><button id="more" aria-label="One team more">+</button></div><p>Rename any team on its card below.</p></div>
+ <div><h2>Team sizes</h2><div class="seg"><button id="even">Keep even</button><button id="chance">Leave to chance</button></div><p id="modeNote"></p></div>
+ <div><h2>Theme</h2><div class="looks" id="looks"></div></div>
+ <div><h2><label for="names">Add names yourself</label></h2><textarea id="names" placeholder="One name per line"></textarea><button id="add">Draw teams for these names</button></div>
+</fieldset></section>
+
+<style>
+#results{padding-top:0}
+.head{justify-content:space-between;border-top:2px solid var(--line);padding-top:24px;margin-bottom:18px}
+.head h2{font-size:clamp(24px,3vw,32px)}
+#warn{background:var(--field);color:var(--on);border-radius:8px;padding:12px 16px;margin-bottom:18px;justify-content:space-between}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.team{border-radius:10px;overflow:hidden;background:var(--box);box-shadow:inset 0 0 0 2px var(--line);display:flex;flex-direction:column}
+.team header{background:var(--c);color:var(--t);padding:10px 8px 10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:6px;align-items:center}
+.team header input{border:0;background:none;padding:4px 0;font-weight:700;font-size:20px;border-bottom:2px dashed color-mix(in srgb,var(--t) 45%,transparent);border-radius:0;min-height:40px}
+.team header b{font-size:24px;padding:0 4px}
+.x{border:0;padding:0;width:44px;font-size:22px;line-height:1}
+.team ul{list-style:none;margin:0;padding:6px 4px 8px 14px}
+.team li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}
+.team li input{border:0;background:none;padding:4px 0}
+.team .none{padding:14px;color:var(--soft)}
+.foot{margin-top:28px;color:var(--soft);font-size:16px}
+</style>
+<section class="band" id="results"><div class="in">
+ <div class="row head"><h2 id="tally">Teams</h2><div class="row"><button id="hide">Hide people</button><button id="copy">Copy teams</button><button id="redraw">Redraw everyone</button></div></div>
+ <div class="row" id="warn" hidden><span id="warnText"></span><button class="main" id="fix">Redraw everyone</button></div>
+ <div id="grid"></div>
+ <div class="row foot"><button id="fresh">Clear everyone</button><button id="bye">Sign out</button></div>
+</div></section>
+</main>
+
+<style>
+#kiosk{min-height:100%;background:var(--field);color:var(--on);display:grid;grid-template-rows:auto 1fr auto;padding:20px max(5vw,16px);text-align:center}
+#kiosk .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+#kiosk button:not(.main){border-color:color-mix(in srgb,var(--on) 35%,transparent)}
+body:not([data-look=classic]) #kiosk{padding-top:66px}body:not([data-look=classic]) #kcount{color:var(--ink);font-weight:500}
+#kiosk .drift{height:112px}.cl,.cr{bottom:26px;width:clamp(84px,19vw,230px)}.cl{left:1vw}.cr{right:1vw}
+.mid{align-self:center;justify-self:center;width:100%;max-width:460px;padding:12px 0 24px}
+.mid h1{font-size:clamp(32px,7vw,48px);margin:18px 0 12px;overflow-wrap:anywhere}
+.mid form{display:grid;gap:10px;margin-top:18px}.mid form input{font-size:22px;text-align:center;min-height:58px;color:var(--ink)}.mid .main{font-size:20px;min-height:58px;width:100%}
+.mid p{font-size:18px}.mid #next{min-height:48px;padding-inline:24px}.err{color:var(--on);font-weight:700;margin-top:10px}
+#env2 .env{max-width:min(320px,38vh)}
+.fo,.fc,.slip,.seal{transform-box:fill-box}
+.fo{transform-origin:50% 100%;transition:transform .25s .75s ease-in}.fc{transform-origin:50% 0;transform:scaleY(0);transition:transform .3s 1s ease-out}
+.slip{transition:transform .6s .1s ease-in}.seal{transform-origin:50% 50%;transform:scale(0);transition:transform .25s 1.35s ease-out}
+.shut .fo{transform:scaleY(0)}.shut .fc,.shut .seal{transform:none}.shut .slip{transform:translateY(92px)}
+.env:not(.shut) *{transition:none}
+dialog{border:0;border-radius:12px;background:var(--box);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px));box-shadow:0 12px 40px #0006}
+dialog::backdrop{background:#1a1008b0}dialog h2{font-size:26px;margin-bottom:10px}dialog p{margin-bottom:14px}dialog .row{margin-top:16px;justify-content:flex-end}
+.pin{-webkit-text-security:disc;font-size:26px;text-align:center;letter-spacing:.3em}
+dialog .err{color:var(--bad);margin:10px 0 0}#out{height:240px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#231a10;color:#fff;border-radius:8px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);min-height:52px;box-shadow:0 0 0 1px #fff3,0 6px 24px #0005;z-index:9}
+#toast button{border:0;color:#f5b82e;font-weight:700}
+</style>
+<main id="kiosk">
+ <div class="deco" id="deco2"></div>
+ <div class="bar"><strong id="ktitle"></strong></div>
+ <div class="mid"><div id="env2"></div>
+  <div id="ask"><h1>Draw your team</h1><p id="kodds"></p>
+   <form id="kform"><input id="who" maxlength="60" placeholder="Your name" aria-label="Your name" autocomplete="off" autocapitalize="words"><button class="main" id="kgo">Seal my team</button></form><p class="err" id="kerr" role="alert"></p></div>
+  <div id="done" hidden role="status"><h1 id="kname"></h1><p>Your team is picked and sealed. Only the organiser can see it.</p><br><button id="next">Add someone else</button></div>
+  <div id="shut" hidden><h1>The draw is closed</h1><p>The organiser isn’t taking names right now.</p></div>
+  <div id="gate" hidden><h1>Organiser</h1><p>Sign in to see the teams.</p><form id="gform"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Organiser password"><button class="main" id="ggo">Show teams</button></form><p class="err" id="gerr" role="alert"></p></div>
+ </div>
+ <p id="kcount"></p>
+</main>
+
+<dialog id="dclear"><h2>Clear everyone?</h2><p>This removes every name and team result for good. Your team names stay.</p><div class="row"><button data-close>Keep them</button><button class="main" id="yes">Clear everyone</button></div></dialog>
+<dialog id="dcopy"><h2>Copy your teams</h2><textarea id="out" readonly aria-label="Teams as text"></textarea><div class="row"><button data-close>Close</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script type="module">
+/* The Google script that keeps the names and does the draw. */
+const API='https://script.google.com/macros/s/AKfycbzvTz58jC_348qUjLgqDVH2_QonT6UvsCL51dAwjHYPOTauLY1IIQUKJiMhbrtjl8yG/exec';
+
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const keep=k=>({get(){try{return JSON.parse(k.getItem('secret-draw'))}catch(e){return null}},set(v){try{v==null?k.removeItem('secret-draw'):k.setItem('secret-draw',JSON.stringify(v))}catch(e){}}});
+const grab=n=>{try{return keep(window[n])}catch(e){return {get:()=>null,set(){}}}};
+const mine=grab('localStorage'), pass=grab('sessionStorage');
+const key=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const clean=s=>String(s).replace(/\s+/g,' ').trim().slice(0,60), plural=(n,a,b)=>n+' '+(n===1?a:b);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* Runs a function in the Google script. A crowd can briefly hit Google's limit, so it tries four times. */
+const call=async(f,...a)=>{for(let n=0;;n++){try{const q=await fetch(API,{method:'POST',body:JSON.stringify({f,a})});if(!q.ok)throw 0;const r=await q.json();if(r&&r.busy&&n<3)throw 0;return r}catch(e){if(n>=3)throw e;await wait(700*2**n*(.6+Math.random()*.8))}}};
+
+const HOST=/(^|[?&])organiser/.test(location.search);let first;
+try{first=await call('status')}catch(e){$('opening').textContent='The draw can’t be reached right now. Check your connection, then reload the page.';throw e}
+let pub=first, cfg=null, folk=[], rev='', token=null, hidden=false, turn=0, doing=0;
+const look=()=>cfg?cfg.look:pub.look;
+const envelope=()=>`<svg class="env" viewBox="0 0 400 392" aria-hidden="true"><polygon points="24,386 376,386 392,372 380,150 20,150 8,372" fill="#0002"/>
+<g class="fo"><polygon points="20,150 200,18 380,150" fill="var(--e2)"/><polygon points="44,150 200,36 356,150" fill="var(--ln)"/></g><rect x="20" y="149" width="360" height="223" rx="6" fill="var(--ln2)"/>
+<g class="slip"><rect x="62" y="62" width="276" height="190" rx="4" fill="#fff"/><path d="M92 128H308" stroke="#d9cfbf" stroke-width="3"/><text x="200" y="116" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="700" fill="#231a10"></text></g>
+<path d="M20 150L200 282 380 150V366a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6Z" fill="var(--e2)"/><path d="M22 370L172 262M378 370L228 262" stroke="var(--fold)" stroke-width="3"/><path d="M20 150L200 282 380 150" fill="none" stroke="var(--edge)" stroke-width="3"/>
+<g class="fc"><polygon points="20,150 380,150 200,302" fill="var(--fold)"/><polygon points="20,149 380,149 200,294" fill="var(--e1)"/></g>
+<g class="seal"><path d="M200 248c14-6 22 6 32 10s14 16 11 26 5 20-5 28-16 14-28 12-20 6-30-2-22-10-23-23 2-18 6-29 18-15 37-22Z" fill="var(--s2)"/><path d="M200 244c14-6 22 6 32 10s14 16 11 26 5 20-5 28-16 14-28 12-20 6-30-2-22-10-23-23 2-18 6-29 18-15 37-22Z" fill="var(--s1)"/><circle cx="200" cy="283" r="25" fill="var(--s3)"/><text x="200" y="297" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="700" class="mark" font-size="38" fill="var(--st)">?</text></g></svg>`;
+$('env1').innerHTML=$('env2').innerHTML=envelope();$('env1').firstChild.classList.add('shut');
+/* ---------- themes ---------- */
+const tree=(x,y,h,c,d)=>{const w=h*.34;let o=`<rect x="${x-h*.04}" y="${y-h*.14}" width="${h*.08}" height="${h*.14}" fill="#5b3a25"/>`;for(const [a,b,k] of [[.42,.1,1],[.68,.36,.76],[1,.6,.52]]){const t=y-h*a,m=y-h*b,v=w*k;o+=`<path d="M${x} ${t}Q${x+v*.3} ${(t+m)/2} ${x+v} ${m}Q${x} ${m+h*.05} ${x-v} ${m}Q${x-v*.3} ${(t+m)/2} ${x} ${t}Z" fill="${c}"/><path d="M${x} ${t}Q${x+v*.3} ${(t+m)/2} ${x+v} ${m}Q${x+v*.5} ${m+h*.035} ${x+v*.12} ${m+h*.026}Z" fill="${d}"/><path d="M${x} ${t}Q${x-v*.3} ${(t+m)/2} ${x-v} ${m}Q${x-v*.55} ${m-h*.07} ${x} ${t}Z" fill="#fff" opacity=".85"/>`}return o};
+const star=(x,y,q)=>`<path d="${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,l=i%2?q*.45:q;return (i?'L':'M')+(x+l*Math.cos(a)).toFixed(1)+' '+(y+l*Math.sin(a)).toFixed(1)}).join('')}Z" fill="#ffd257"/>`;
+const hang=(id,wire,item)=>`<svg class="garland"><defs><pattern id="${id}" width="168" height="56" patternUnits="userSpaceOnUse"><path d="M0 6Q84 34 168 6" fill="none" stroke="${wire}" stroke-width="2"/>${item}</pattern></defs><rect width="100%" height="56" fill="url(#${id})"/></svg>`;
+const bulbs=[[21,12,'#ff5a5f'],[63,19,'#ffd257'],[105,19,'#8fd3ff'],[147,12,'#fff']].map(([x,y,c])=>`<rect x="${x-3}" y="${y-3}" width="6" height="7" fill="#0a2d23"/><path d="M${x} ${y+3}c8 3 8 14 0 20c-8-6-8-17 0-20Z" fill="${c}"/>`).join('');
+const lantern=[42,126].map(x=>`<path d="M${x} 16v6M${x} 42v10" stroke="#f7c948" stroke-width="2"/><ellipse cx="${x}" cy="32" rx="15" ry="11" fill="#ff5347"/><path d="M${x} 21v22M${x-7} 23q-5 9 0 18M${x+7} 23q5 9 0 18" stroke="#f7c948" stroke-width="1.5" fill="none"/><path d="M${x-7} 21h14M${x-7} 43h14" stroke="#f7c948" stroke-width="3"/>`).join('');
+const edge=d=>`<svg class="drift" viewBox="0 0 1200 100" preserveAspectRatio="none"><path d="${d}" fill="var(--bg)"/></svg>`;
+const snow=[...Array(18)].map((_,i)=>`<span class="flake" style="--x:${(i*37+5)%100}%;--w:${4+i%4*2}px;--d:${11+i*7%9}s;--l:-${i*5%19}s"></span>`).join('');
+const orange=(x,y,q)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#f28a1c"/><path d="M${x+q*.5} ${y-q*.866}A${q} ${q} 0 0 1 ${x-q*.5} ${y+q*.866}A${q*1.25} ${q*1.25} 0 0 0 ${x+q*.5} ${y-q*.866}Z" fill="#d96f0c"/><path d="M${x} ${y-q*.9}q${q*.2}-${q*.7} ${q*.95}-${q*.6}q-${q*.2} ${q*.7}-${q*.95} ${q*.6}Z" fill="#3f8f3a"/>`;
+const fan=[...Array(14)].map((_,i)=>{const p=k=>{const a=Math.PI*(1.06+k*.88/14);return (200+212*Math.cos(a)).toFixed(1)+' '+(262+212*Math.sin(a)).toFixed(1)};return `<path d="M200 262L${p(i)}L${p(i+1)}Z" fill="${i%2?'#f7c948':'#e9a92b'}"/>`}).join('')+'<circle cx="200" cy="262" r="120" fill="#8f0f17"/>';
+const pair=f=>`<svg class="cl" viewBox="0 0 200 220">${f(0)}</svg><svg class="cr" viewBox="0 0 200 220">${f(1)}</svg>`;
+const LOOKS={
+ xmas:{name:'Christmas',dot:['#0f5140','#c8202f'],mark:'★',
+  behind:tree(78,372,300,'#1f7a55','#17624a')+tree(322,372,320,'#1f7a55','#17624a')+tree(200,372,366,'#2b9166','#1f7a55')+star(200,12,16),
+  deco:k=>snow+hang('g'+k,'#0a2d23',bulbs)+(k===2?pair(m=>m?tree(70,214,150,'#1f7a55','#17624a')+tree(132,218,205,'#2b9166','#1f7a55'):tree(132,214,150,'#1f7a55','#17624a')+tree(70,218,205,'#2b9166','#1f7a55')):'')+edge('M0 100V34Q200 0 400 26T800 26T1200 20V100Z')},
+ cny:{name:'Chinese New Year',dot:['#c4161f','#f7c948'],mark:'福',behind:fan,
+  deco:k=>hang('g'+k,'#f7c948',lantern)+(k===2?pair(m=>m?orange(72,168,46)+orange(142,160,54):orange(128,168,46)+orange(58,160,54)):'')+edge('M0 100V48'+Array(12).fill('q50-62 100 0').join('')+'V100Z')},
+ classic:{name:'Classic',dot:['#f5b82e','#231a10'],mark:'?',behind:'',deco:()=>''}};
+let shown;const dress=()=>{const k=LOOKS[look()]?look():'xmas';if(k===shown)return;shown=k;const L=LOOKS[k];document.body.dataset.look=k;
+ $('deco1').innerHTML=L.deco(1);$('deco2').innerHTML=L.deco(2);$('env1').querySelector('.behind')?.remove();
+ if(L.behind)$('env1').insertAdjacentHTML('afterbegin','<svg class="env behind" viewBox="0 0 400 392" aria-hidden="true">'+L.behind+'</svg>');
+ for(const m of document.querySelectorAll('.mark'))m.textContent=L.mark;
+ $('looks').innerHTML=Object.entries(LOOKS).map(([i,l])=>`<button data-look="${i}" aria-pressed="${i===k}"><i style="--a:${l.dot[0]};--b:${l.dot[1]}"></i>${l.name}</button>`).join('')};
+$('looks').onclick=e=>{const b=e.target.closest('button');if(b)act('settings',{look:b.dataset.look})};
+const slip=n=>{const t=$('env2').querySelector('.slip text');t.textContent=n;t.setAttribute('font-size',Math.min(40,430/Math.max(1,n.length)))};
+const paint=[['#d8342b','#fff'],['#1f5fbf','#fff'],['#f08a24','#231a10'],['#1b7a48','#fff'],['#6b3fa0','#fff'],['#f29ab8','#231a10'],['#0f7683','#fff'],['#7a4a2b','#fff']];
+const colour=i=>paint[i]||['hsl('+Math.round(i*137.5%360)+' 55% 30%)','#fff'];
+const pct=n=>{const v=100/n;return (Number.isInteger(v)?v:v.toFixed(1))+'%'};
+
+const oddsText=n=>n+' teams. Everyone has a '+pct(n)+' chance of each.';
+
+/* ---------- the page people open from the link ---------- */
+const guest=()=>{dress();document.title=pub.title;$('ktitle').textContent=pub.title;$('kodds').textContent=oddsText(pub.teams);$('kcount').textContent=plural(pub.people,'person','people')+' in so far'};
+const panel=id=>{for(const p of ['ask','done','shut','gate'])$(p).hidden=p!==id;$('env2').firstChild.classList.toggle('shut',id!=='ask')};
+const sealed=name=>{slip(name);$('kname').textContent='You’re in, '+name;panel('done')};
+let ticket=key();
+$('who').oninput=()=>{slip(clean($('who').value));$('kerr').textContent=''};
+$('kform').onsubmit=async e=>{e.preventDefault();const name=clean($('who').value);if($('kgo').disabled)return;if(!name){$('kerr').textContent='Type your name first.';return}
+ $('kgo').disabled=$('who').disabled=true;$('kgo').textContent='Sealing…';$('kerr').textContent='';let r;
+ try{r=await call('join',name,ticket)}catch(x){r={error:'That didn’t go through. Check your connection and try again.'}}
+ $('kgo').disabled=$('who').disabled=false;$('kgo').textContent='Seal my team';if(r.pub){pub=r.pub;guest()}
+ if(r.error){if(r.pub&&!pub.open)panel('shut');else $('kerr').textContent=r.error;return}
+ mine.set({name:r.name,round:pub.round});ticket=key();sealed(r.name)};
+$('next').onclick=()=>{$('who').value='';slip('');$('kerr').textContent='';panel(pub.open?'ask':'shut');if(pub.open)$('who').focus()};
+
+/* ---------- the organiser's page ---------- */
+const people=()=>folk;
+let waiting=false;
+const render=()=>{if(!cfg)return;dress();const n=cfg.teams.length,ps=folk;
+ $('odds').textContent=oddsText(n);
+ if(document.activeElement!==$('title'))$('title').value=cfg.title;
+ if(document.activeElement!==$('count'))$('count').value=n;
+ $('hand').textContent=cfg.open?'Stop taking names':'Start taking names';
+ $('status').textContent=(cfg.open?'Open: anyone with your link can enter their name.':'Closed: people who open your link can’t enter names.')+' When you share the link, leave off “?organiser=1”.';
+ for(const b of ['redraw','copy','fresh'])$(b).disabled=!ps.length;
+ $('even').setAttribute('aria-pressed',cfg.mode==='even');$('chance').setAttribute('aria-pressed',cfg.mode!=='even');
+ $('modeNote').textContent=cfg.mode==='even'?'Equal chances, and team sizes never differ by more than one as people join.':'Every draw is independent, so some teams may end up bigger.';
+ $('tally').textContent=ps.length?plural(ps.length,'person','people')+' in '+n+' teams':'No one drawn yet';
+ $('hide').textContent=hidden?'Show people':'Hide people';
+ $('warn').hidden=!ps.length||!cfg.newer.length;$('warnText').textContent='You added a team after people were drawn. Redraw so everyone has the same chance of every team.';
+ if($('grid').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){waiting=true;return}waiting=false;
+ $('grid').innerHTML=cfg.teams.map((t,i)=>{const m=ps.filter(p=>p.team===t.id),[c,k]=colour(i);
+  return `<section class="team" style="--c:${c};--t:${k}"><header><input data-team="${esc(t.id)}" maxlength="40" value="${esc(t.name)}" aria-label="Name of team ${i+1}" autocomplete="off"><b aria-label="${m.length} people">${m.length}</b><button class="x" data-drop="${esc(t.id)}" aria-label="Remove ${esc(t.name)}"${n>2?'':' disabled'}>×</button></header>${
+  !m.length?'<p class="none">No one yet</p>':hidden?'<p class="none">People hidden</p>':'<ul>'+m.map(p=>`<li><input data-person="${esc(p.id)}" maxlength="60" value="${esc(p.name)}" aria-label="Edit name" autocomplete="off"><button class="x" data-out="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')+'</ul>'}</section>`}).join('')};
+let tt;const say=(m,undo)=>{$('tmsg').textContent=m;$('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?9000:5000)};
+const signIn=msg=>{token=null;cfg=null;folk=[];rev='';pass.set(null);$('grid').textContent='';$('out').value='';document.body.classList.add('locked');$('toast').hidden=true;guest();$('kcount').textContent='';panel('gate');$('gerr').textContent=msg||''};
+const take=r=>{if(r.login){signIn('Please sign in again.');return false}if(r.error){say(r.error);render();return false}if(r.cfg){cfg=r.cfg;folk=r.people;rev=r.rev}render();return true};
+/* Changes go one after another; a background refresh never overwrites a newer change. */
+let line=Promise.resolve();
+const act=(action,data,msg)=>{const go=async()=>{if(!token)return null;const old={teams:cfg.teams,newer:cfg.newer,people:folk};let r;
+ try{r=await call('organise',token,action,data||{})}catch(e){say('That didn’t save. Check your connection and try again.');render();return null}
+ if(!take(r))return null;const text=msg||r.note;if(text)say(text,['count','dropTeam','redraw','removePerson'].includes(action)?()=>act('undo',old):null);return r};
+ doing++;turn++;document.body.style.cursor='progress';const p=line.then(go).finally(()=>{if(!--doing)document.body.style.cursor=''});line=p.catch(()=>{});return p};
+const refresh=async()=>{if(!token||doing||document.hidden)return;const t=turn;try{const r=await call('organise',token,'get',{rev});if(t===turn&&token&&!r.same)take(r)}catch(e){}};
+const enter=async t=>{token=t;const r=await call('organise',t,'get',{});if(r.login){signIn('');return}pass.set(t);document.body.classList.remove('locked');take(r);scrollTo(0,0)};
+$('gform').onsubmit=async e=>{e.preventDefault();if($('ggo').disabled)return;$('ggo').disabled=true;$('ggo').textContent='Checking…';$('gerr').textContent='';
+ try{const r=await call('login',$('pw').value);if(r.error)$('gerr').textContent=r.error;else{$('pw').value='';await enter(r.token)}}catch(x){$('gerr').textContent='That didn’t go through. Try again.'}
+ $('ggo').disabled=false;$('ggo').textContent='Show teams'};
+$('bye').onclick=()=>signIn('');
+$('hand').onclick=()=>act('settings',{open:!cfg.open});
+$('title').onchange=()=>act('settings',{title:$('title').value});
+$('title').onkeydown=$('count').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('less').onclick=()=>cfg.teams.length>2?act('count',{n:cfg.teams.length-1}):say('Keep at least two teams.');
+$('more').onclick=()=>act('count',{n:cfg.teams.length+1});
+$('count').onchange=()=>act('count',{n:parseInt($('count').value,10)||cfg.teams.length});
+$('even').onclick=()=>act('settings',{mode:'even'});$('chance').onclick=()=>act('settings',{mode:'chance'});
+$('add').onclick=async()=>{const v=$('names').value;if(!v.trim()){$('names').focus();return}$('add').disabled=true;if(await act('add',{names:v.split(/[\n,;]+/)}))$('names').value='';$('add').disabled=false};
+$('redraw').onclick=$('fix').onclick=()=>act('redraw',{},'Everyone has been redrawn.');
+$('hide').onclick=()=>{hidden=!hidden;render()};
+$('copy').onclick=async()=>{const txt=cfg.title+'\n\n'+cfg.teams.map(t=>{const m=folk.filter(p=>p.team===t.id);return t.name+' ('+m.length+')\n'+m.map(p=>'- '+p.name).join('\n')}).join('\n\n');
+ try{await navigator.clipboard.writeText(txt);say('Teams copied.')}catch(e){$('out').value=txt;$('dcopy').showModal();$('out').select()}};
+$('fresh').onclick=()=>$('dclear').showModal();
+$('yes').onclick=()=>{$('dclear').close();act('clear',{},'Everyone cleared.')};
+$('grid').addEventListener('change',e=>{const d=e.target.dataset,v=clean(e.target.value);
+ if(d.team){const t=cfg.teams.find(t=>t.id===d.team);if(!v)e.target.value=t?t.name:'';else act('renameTeam',{id:d.team,name:v});return}
+ const p=folk.find(p=>p.id===d.person);if(!p)return;if(!v||v===p.name){e.target.value=p.name;return}act('renamePerson',{id:p.id,name:v})});
+$('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
+$('grid').addEventListener('focusout',()=>setTimeout(()=>waiting&&render(),250));
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.drop)return act('dropTeam',{id:b.dataset.drop});
+ const p=folk.find(p=>p.id===b.dataset.out);if(p)act('removePerson',{id:p.id},p.name+' removed.')});
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+
+/* ---------- opening ---------- */
+if(HOST){const t=pass.get();signIn('');setInterval(refresh,8000);document.addEventListener('visibilitychange',refresh);if(t)enter(t).catch(()=>signIn(''))}
+else{guest();const m=mine.get();if(m&&m.round===pub.round)sealed(m.name);else panel(pub.open?'ask':'shut')}
+document.body.classList.remove('opening');
+</script>
+</body></html>
