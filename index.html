@@ -128,7 +128,7 @@ dialog .err{color:var(--bad);margin:10px 0 0}#out{height:240px}
  <div class="mid"><div id="env2"></div>
   <div id="ask"><h1>Draw your team</h1><p id="kodds"></p>
    <form id="kform"><input id="who" maxlength="60" placeholder="Your name" aria-label="Your name" autocomplete="off" autocapitalize="words"><button class="main" id="kgo">Draw my team</button></form><p class="err" id="kerr" role="alert"></p></div>
-  <div id="done" hidden role="status"><p id="khi" class="khi"></p><h1 id="kname"></h1><p id="knote"></p><br><button id="next">Add someone else</button></div>
+  <div id="done" hidden role="status"><p id="khi" class="khi"></p><h1 id="kname"></h1><p id="knote"></p></div>
   <div id="shut" hidden><h1>The draw is closed</h1><p>The organiser isn’t taking names right now.</p></div>
   <div id="gate" hidden><h1>Organiser</h1><p>Sign in to see the teams.</p><form id="gform"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Organiser password"><button class="main" id="ggo">Show teams</button></form><p class="err" id="gerr" role="alert"></p></div>
  </div>
@@ -202,21 +202,22 @@ const panel=id=>{for(const p of ['ask','done','shut','gate'])$(p).hidden=p!==id;
 const letter=(text,team)=>{slip(text);const [bg,ink]=team?colour(team.n):['#fff','#231a10'];const g=$('env2').querySelector('.slip');g.querySelector('rect').setAttribute('fill',bg);g.querySelector('text').setAttribute('fill',ink);g.querySelector('path').setAttribute('stroke',team?ink:'#d9cfbf')};
 const tell=(name,team)=>{panel('done');if(!team){letter(name);$('khi').textContent='You’re in, '+name;$('kname').textContent='Your team is picked';$('knote').textContent='Ask the organiser which team you’re in.';return}
  $('env2').firstChild.classList.remove('shut');letter(team.name,team);$('khi').textContent=name+', you’re in';$('kname').textContent=team.name;$('knote').textContent='Only the organiser can see who else is in your team.'};
-let ticket=key();
+/* One entry per device: the same code is sent every time, and the script answers a known code with the entry it already has. */
+const spare=key();let opening=false;
+if(!/(^|[?&])organiser/.test(location.search)&&!mine.get())mine.set({key:spare});
 $('who').oninput=()=>{slip(clean($('who').value));$('kerr').textContent=''};
 $('kform').onsubmit=async e=>{e.preventDefault();const name=clean($('who').value);if($('kgo').disabled)return;if(!name){$('kerr').textContent='Type your name first.';return}
- $('kgo').disabled=$('who').disabled=true;$('kgo').textContent='Drawing…';$('kerr').textContent='';let r;
+ $('kgo').disabled=$('who').disabled=true;$('kgo').textContent='Drawing…';$('kerr').textContent='';const ticket=(mine.get()||{}).key||spare;mine.set({...mine.get(),key:ticket,sent:1});let r;
  try{r=await call('draw',name,ticket)}catch(x){r={error:'That didn’t go through. Check your connection and try again.'}}
  $('kgo').disabled=$('who').disabled=false;$('kgo').textContent='Draw my team';if(r.pub){pub=r.pub;guest()}
  if(r.error){if(r.pub&&!pub.open)panel('shut');else $('kerr').textContent=r.error;return}
- mine.set({name:r.name,round:pub.round,key:ticket});ticket=key();
+ mine.set({name:r.name,round:pub.round,key:ticket});
  /* The envelope seals, waits a beat, then opens on the team. */
- letter(r.name);panel('done');$('khi').textContent=r.name+', you’re in';$('kname').textContent='…';$('knote').textContent='Opening your envelope';$('next').hidden=true;
- await wait(matchMedia('(prefers-reduced-motion:reduce)').matches?300:2300);$('next').hidden=false;tell(r.name,r.team)};
+ letter(r.name);panel('done');$('khi').textContent=r.name+', you’re in';$('kname').textContent='…';$('knote').textContent='Opening your envelope';opening=true;
+ await wait(matchMedia('(prefers-reduced-motion:reduce)').matches?300:2300);opening=false;tell(r.name,r.team)};
 /* Coming back to the page shows the team as it is now, in case the organiser has renamed or redrawn. */
-const back=async()=>{const m=mine.get();if(!m||m.round!==pub.round)return false;if(!m.key){tell(m.name,null);return true}
- let r;try{r=await call('mine',m.key)}catch(e){r={name:m.name,team:null}}if(r.gone){mine.set(null);return false}tell(r.name,r.team);return true};
-$('next').onclick=()=>{$('who').value='';letter('');$('kerr').textContent='';panel(pub.open?'ask':'shut');if(pub.open)$('who').focus()};
+const back=async()=>{const m=mine.get();if(!m||!(m.name||m.sent))return false;if(!m.key){if(m.round!==pub.round)return false;tell(m.name,null);return true}
+ let r;try{r=await call('mine',m.key)}catch(e){if(!m.name)return false;r={name:m.name,team:null}}if(r.gone){mine.set({key:m.key});return false}tell(r.name,r.team);return true};
 
 /* ---------- the organiser's page ---------- */
 const people=()=>folk;
@@ -277,7 +278,7 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest
 
 /* ---------- opening ---------- */
 if(HOST){const t=pass.get();signIn('');setInterval(refresh,8000);document.addEventListener('visibilitychange',refresh);if(t)enter(t).catch(()=>signIn(''))}
-else{guest();if(!await back())panel(pub.open?'ask':'shut');let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('done').hidden&&!$('next').hidden&&Date.now()-seen>15000){seen=Date.now();back()}})}
+else{guest();if(!await back())panel(pub.open?'ask':'shut');let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('done').hidden&&!opening&&Date.now()-seen>15000){seen=Date.now();back()}})}
 
 document.body.classList.remove('opening');</script>
 </body></html>
