@@ -216,7 +216,7 @@ $('kform').onsubmit=async e=>{e.preventDefault();const name=clean($('who').value
  letter(r.name);panel('done');$('khi').textContent=r.name+', you’re in';$('kname').textContent='…';$('knote').textContent='Opening your envelope';opening=true;
  await wait(matchMedia('(prefers-reduced-motion:reduce)').matches?300:2300);opening=false;tell(r.name,r.team)};
 /* Coming back to the page shows the team as it is now, in case the organiser has renamed or redrawn. */
-const back=async()=>{const m=mine.get();if(!m||!(m.name||m.sent))return false;if(!m.key){if(m.round!==pub.round)return false;tell(m.name,null);return true}
+const back=async()=>{const m=mine.get();if(!m||!(m.name||m.sent))return false;if(!m.key){mine.set({key:spare});return false}
  let r;try{r=await call('mine',m.key)}catch(e){if(!m.name)return false;r={name:m.name,team:null}}if(r.gone){mine.set({key:m.key});return false}tell(r.name,r.team);return true};
 
 /* ---------- the organiser's page ---------- */
